@@ -21,7 +21,7 @@
 
 ## 联机部署
 
-网页与 WebSocket `/ws` 必须指向同一个 ASP.NET Core 服务。宝塔发布包和 systemd/Nginx 配置见 [`../deploy/baota-dotnet/README.md`](../deploy/baota-dotnet/README.md)。线上部署时，在房间设置中填写 `wss://你的域名/ws`；创建房间后分享房间号或邀请链接。中继限制为单进程内存房间，重启服务会清空房间。
+GitHub Pages 工作流只发布静态网页前端；多人联机仍连接独立 ASP.NET Core 中继。本项目默认中继地址为 `wss://neko.mikumikudance.cn/ws`。宝塔发布包和 systemd/Nginx 配置见 [`../deploy/baota-dotnet/README.md`](../deploy/baota-dotnet/README.md)。创建房间后分享房间号或邀请链接。中继限制为单进程内存房间，重启服务会清空房间。
 
 ## 视觉基准
 

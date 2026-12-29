@@ -2,6 +2,8 @@
 
 一个可直接分享网址游玩的多人在线猫猫战斗游戏。网页端使用连续的 `Pose → Rig → Follower` 动作控制；挥爪只在动画接触帧检测爪尖与对方身体的实际距离。支持手机触控、角色选择、玩具、音效和在线房间。
 
+**在线试玩：**[GitHub Pages](https://d1654.github.io/nekofight/)（静态前端，联机使用宝塔中继） · [宝塔正式站](https://neko.mikumikudance.cn/)
+
 ## 快速开始（Windows）
 
 需要安装 **.NET 10 SDK**。在项目根目录运行：
