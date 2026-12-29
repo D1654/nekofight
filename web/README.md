@@ -21,7 +21,7 @@
 
 ## 联机部署
 
-GitHub Pages 工作流只发布静态网页前端；多人联机仍连接独立 ASP.NET Core 中继。本项目默认中继地址为 `wss://neko.mikumikudance.cn/ws`。宝塔发布包和 systemd/Nginx 配置见 [`../deploy/baota-dotnet/README.md`](../deploy/baota-dotnet/README.md)。创建房间后分享房间号或邀请链接。中继限制为单进程内存房间，重启服务会清空房间。
+GitHub Pages 工作流只发布静态网页前端；多人联机连接独立 ASP.NET Core 中继。当前网页配置的中继仅供联机功能测试，不是正式生产服务；可能变更、重启或停止，不承诺持续可用。不要用测试房间传输或存放重要、敏感数据。静态网页里的连接配置可被访客查看，不能用它隐藏或保护服务器源站地址。中继限制为单进程内存房间，重启服务会清空房间。宝塔部署参考见 [`../deploy/baota-dotnet/README.md`](../deploy/baota-dotnet/README.md)。
 
 ## 视觉基准
 

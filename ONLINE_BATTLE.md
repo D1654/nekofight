@@ -16,9 +16,9 @@
 
 房间数据保存在服务进程内存中，保持单实例运行。房主断线或服务重启会结束房间，玩家需要重新建房。
 
-## 宝塔生产部署
+## 自行部署生产中继
 
-生产环境通过 ASP.NET Core 10 提供静态网页与 `/ws`，使用 systemd 保持进程运行，再由 Nginx 提供 HTTPS 和 WebSocket 反向代理。完整步骤见 [`deploy/baota-dotnet/README.md`](deploy/baota-dotnet/README.md)，当前发布包为 `deploy/neko-arena-dotnet10.zip`。
+当前公开网页使用的多人中继只是临时测试服务，不是正式生产服务；服务可能变更、重启或停止，不承诺持续可用。不要将其用于重要或敏感数据。由于浏览器客户端必须公开连接目标，静态前端不能把中继地址当作密钥或用来隐藏源站 IP。自行部署生产中继可参考 [`deploy/baota-dotnet/README.md`](deploy/baota-dotnet/README.md)，发布包为 `deploy/neko-arena-dotnet10.zip`。
 
 部署后，玩家在游戏的联机设置中填写：
 

@@ -37,9 +37,9 @@ journalctl -u neko-arena -n 100 --no-pager
 
 ## 3. 域名与 WebSocket
 
-宝塔网站绑定 `neko.mikumikudance.cn` 并配置 HTTPS。把 `baota-nginx-location.conf.example` 中的两个 `location` 块放进对应的 HTTPS `server {}`，然后重载 Nginx。网页与 `/ws` 同域访问，浏览器会自动使用 `wss://`。
+在宝塔添加你自己的游戏域名并配置 HTTPS。把 `baota-nginx-location.conf.example` 中的两个 `location` 块放进对应的 HTTPS `server {}`，然后重载 Nginx。网页与 `/ws` 同域访问，浏览器会自动使用 `wss://`。
 
-DNS 若继续经过 CDN，必须把 CDN 源站设为 `47.95.142.66` 并开启 WebSocket；若暂时不使用 CDN，则将 `neko` 的 CNAME 改为 A 记录指向 `47.95.142.66`。不要把应用端口 8787 暴露到公网。
+若使用 CDN 或代理服务，需配置 WebSocket 支持并按该服务的说明保护源站；不要把应用端口 8787 暴露到公网。仓库中的当前联网默认地址只是公开的测试配置，不能用作隐藏服务器地址的方式。
 
 ## 更新
 

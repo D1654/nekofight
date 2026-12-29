@@ -2,7 +2,7 @@
 
 一个可直接分享网址游玩的多人在线猫猫战斗游戏。网页端使用连续的 `Pose → Rig → Follower` 动作控制；挥爪只在动画接触帧检测爪尖与对方身体的实际距离。支持手机触控、角色选择、玩具、音效和在线房间。
 
-**在线试玩：**[GitHub Pages](https://d1654.github.io/nekofight/)（静态前端，联机使用宝塔中继） · [宝塔正式站](https://neko.mikumikudance.cn/)
+**在线试玩：**[GitHub Pages](https://d1654.github.io/nekofight/)。这是静态前端体验页；多人功能当前连接的是临时测试中继，不是正式生产服务。测试服务器可能变更、重启或随时停止，请勿用于重要或敏感数据，也不保证持续可用。
 
 ## 快速开始（Windows）
 
@@ -32,7 +32,7 @@
 
 ## 在线部署
 
-网页和房间中继由同一个 ASP.NET Core 服务提供。当前宝塔方案使用 **.NET 10 + systemd + Nginx**，不需要 Docker：
+网页和房间中继由同一个 ASP.NET Core 服务提供。当前宝塔方案使用 **.NET 10 + systemd + Nginx**，不需要 Docker。仓库中的联网默认值是测试用途，公开网页的前端代码可被任何访客查看；它不是保密配置，也不能保护源站地址：
 
 1. 上传并解压 `deploy/neko-arena-dotnet10.zip`。
 2. 服务器安装 ASP.NET Core Runtime 10.0.x，并按 [宝塔部署说明](deploy/baota-dotnet/README.md) 配置 `neko-arena.service`。
