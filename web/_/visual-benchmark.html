@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local cat renderer comparison</title>
+<style>
+  :root{font:14px/1.45 system-ui,"Segoe UI",sans-serif;color:#203027;background:#eef2ed}
+  *{box-sizing:border-box}body{margin:0;padding:18px}h1{font-size:20px;margin:0 0 8px}
+  p{max-width:1000px;margin:4px 0 12px;color:#526459}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;background:#fff;border:1px solid #cbd6cc;border-radius:10px;position:sticky;top:0;z-index:2}
+  label{display:flex;gap:5px;align-items:center}select,button{font:inherit;padding:5px 8px;border:1px solid #aab9ac;border-radius:6px;background:#fff;color:#1d3125}button{cursor:pointer;background:#36754a;color:#fff;border:0;font-weight:650}button:disabled{opacity:.5;cursor:wait}
+  #status{margin-left:auto;color:#385740;font:12px ui-monospace,monospace}.legend{font-size:11px;color:#536459}
+  #grid{display:grid;grid-template-columns:repeat(4,minmax(360px,1fr));gap:10px;margin-top:12px;align-items:start}
+  .card{background:#fff;border:1px solid #cbd6cc;border-radius:8px;padding:7px;min-width:0}.card h2{font-size:12px;margin:0 0 4px;color:#395341}.pair{display:grid;grid-template-columns:1fr 1fr;gap:5px}.sample{min-width:0}.tag{font-size:10px;color:#6b7d70;margin:0 0 2px}.sample canvas{display:block;width:100%;height:auto;aspect-ratio:12/11;background-color:#f2f3f0;background-image:linear-gradient(45deg,#e5e8e4 25%,transparent 25%),linear-gradient(-45deg,#e5e8e4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e5e8e4 75%),linear-gradient(-45deg,transparent 75%,#e5e8e4 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}.metric{font:10px ui-monospace,monospace;color:#536459;margin-top:3px}.bad{color:#a34433}.good{color:#287345}
+  #cat-layer,#effect-layer{position:fixed;left:-2000px;top:0;width:960px;height:600px;pointer-events:none}
+  @media(max-width:1500px){#grid{grid-template-columns:repeat(2,minmax(360px,1fr))}}@media(max-width:760px){body{padding:8px}#grid{grid-template-columns:1fr}.bar{position:static}#status{width:100%;margin:0}}
+</style>
+</head>
+<body>
+<h1>原生帧 vs 网页连续 Rig / Shader（本地诊断页）</h1>
+<p>左边直接读取 <code>web/assets/cat-STYLE-HEADING-ACTION.png</code> 原生导出 strip；右边由当前 <code>NativePose → NativeRig → WebGL Renderer</code> 重新渲染同一组姿势。统一 180×165 cell / scale 0.75。页面只在本地静态服务器运行，不进入 Release 发布内容。</p>
+<div class="bar">
+  <label>猫型 <select id="style"></select></label>
+  <label>动作 <select id="action"></select></label>
+  <label>样本 <select id="sample"><option value="0">第 1 帧</option><option value="1">约 1/4 周期</option><option value="2">约 1/2 周期</option><option value="3">约 3/4 周期</option></select></label>
+  <label>朝向 <select id="heading"></select></label>
+  <button id="render">比较此朝向</button>
+  <span id="status">等待 WebGL…</span>
+</div>
+<p class="legend">选择同一动作、帧和 heading 后直接左右对照；小指标：alpha IoU（轮廓重叠，越接近 1 越好）、RGB MAE（仅重叠不透明区域，越接近 0 越好）。这不是自动验收阈值：数值用于快速定位差异，先看具体形状/像素。</p>
+<div id="grid"></div>
+<canvas id="cat-layer" width="960" height="600" aria-hidden="true"></canvas>
+<canvas id="effect-layer" width="960" height="600" aria-hidden="true"></canvas>
+<script src="../native-pose.js"></script>
+<script src="../native-rig.js"></script>
+<script src="../native-cat-shader.js"></script>
+<script src="../native-cat-renderer.js"></script>
+<script src="../native-cat-effects.js"></script>
+<script>
+(() => {
+  'use strict';
+  const specs={
+    idle:{frames:57,duration:3,act:'idle'},
+    walk:{frames:22,duration:1/1.6,act:'walk',settle:true,gait:1.6},
+    run:{frames:14,duration:1/2.6,act:'run',settle:true,gait:2.6},
+    drag:{frames:22,duration:1/1.6,act:'drag',settle:true,gait:1.6},
+    purr:{frames:38,duration:2,act:'purr',gait:1.1},
+    roll:{frames:24,duration:Math.PI*2/5,act:'roll',rollSpeed:5},
+    sit:{frames:20,duration:1.8,act:'sit'},
+    sleep:{frames:18,duration:.9,act:'sleep'},
+    sleepLoop:{frames:44,duration:3.927,act:'sleep',settle:true},
+    wake:{frames:18,duration:.9,act:'wake'},
+    paw:{frames:20,duration:.42,act:'paw'},
+    right:{frames:20,duration:.42,act:'right'},
+    both:{frames:23,duration:.5,act:'both'},
+    meow:{frames:22,duration:1.1,act:'meow'},
+    loading:{frames:40,duration:2,act:'loading'},
+    play:{frames:45,duration:3.75,act:'play'},
+    fall:{frames:50,duration:2.6,act:'fall'},
+    stretch:{frames:25,duration:1.3,act:'stretch'}
+  };
+  const names=['Midnight','Marmalade','Tuxedo','Calico','Siamese','Smoke','Fox','Bunny','Bear','Puppy','Santa Paws'];
+  const style=document.getElementById('style'),action=document.getElementById('action'),sample=document.getElementById('sample'),headingPicker=document.getElementById('heading'),grid=document.getElementById('grid'),status=document.getElementById('status'),button=document.getElementById('render');
+  names.forEach((name,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i}: ${name}`;if(i===1)o.selected=true;style.append(o);});
+  for(let i=0;i<16;i++){const o=document.createElement('option');o.value=i;o.textContent=`${i}: ${(-90+i*22.5).toFixed(1)}°`;if(i===4)o.selected=true;headingPicker.append(o);}
+  Object.keys(specs).forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;action.append(o);});
+  const query=new URLSearchParams(location.search);
+  const sourceDir=query.get('sourceDir')||'../assets';
+  style.value=query.get('style')||'1';action.value=query.get('action')||'idle';
+  sample.value=query.get('sample')||'0';headingPicker.value=query.get('heading')||'4';
+  const makeCanvas=()=>{const c=document.createElement('canvas');c.width=180;c.height=165;return c;};
+  function metrics(a,b){
+    const x=a.getContext('2d').getImageData(0,0,180,165).data,y=b.getContext('2d').getImageData(0,0,180,165).data;
+    let union=0,inter=0,err=0,n=0;
+    for(let i=0;i<x.length;i+=4){const ax=x[i+3]>16,by=y[i+3]>16;if(ax||by)union++;if(ax&&by){inter++;err+=Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]);n+=3;}}
+    const iou=union?inter/union:1,mae=n?err/n:0;
+    return {iou,mae};
+  }
+  function animatorFor(spec,heading,t){
+    const a=NativePose.createAnimator();a.heading=heading;a.gait=spec.gait||1.3;a.rollSpeed=spec.rollSpeed||5;a.blinkAt=1e6;a.twitchAt=1e6;
+    NativePose.play(a,spec.act,true);
+    if(spec.settle)for(let i=0;i<60;i++)NativePose.step(a,1/60);
+    const end=spec.duration*t/spec.frames;let elapsed=0;
+    while(elapsed+1e-5<end){const dt=Math.min(1/60,end-elapsed);NativePose.step(a,dt);elapsed+=dt;}
+    return a;
+  }
+  function drawWeb(styleIndex,headingIndex,spec,frameIndex){
+    const heading=-Math.PI/2+headingIndex*Math.PI/8;
+    const anim=animatorFor(spec,heading,frameIndex);
+    // Match Still.WebFrames exactly: the source renderer draws at .75 scale
+    // into a 180×165 target, with the unshifted 240×220 Rig origin.
+    const cat={x:90,y:556.5,renderScale:.75,style:styleIndex,anim};
+    NativeCatRenderer.beginFrame();NativeCatRenderer.draw(cat);
+    const effects=document.getElementById('effect-layer'),ec=effects.getContext('2d');
+    ec.clearRect(0,0,effects.width,effects.height);
+    NativeCatEffects.draw(ec,{...cat,x:480,y:300,renderScale:1},anim.time);
+    const out=makeCanvas(),ctx=out.getContext('2d');
+    // At renderScale=.75 the unshifted Rig rectangle projects to GL x/y
+    // [0..180]×[0..165]. GL is bottom-origin; drawImage is top-origin.
+    ctx.drawImage(document.getElementById('cat-layer'),0,435,180,165,0,0,180,165);
+    ctx.drawImage(effects,360,138,240,220,0,0,180,165);
+    return out;
+  }
+  function sourceImage(styleIndex,headingIndex,actionName,frameIndex){
+    const spec=specs[actionName],img=new Image();
+    const srcDir=['meow','loading','play'].includes(actionName)?sourceDir:'../assets';
+    img.src=`${srcDir}/cat-${styleIndex}-${headingIndex}-${actionName}.png`;
+    return new Promise((resolve,reject)=>{img.onload=()=>{const c=makeCanvas();c.getContext('2d').drawImage(img,frameIndex*180,0,180,165,0,0,180,165);resolve(c);};img.onerror=()=>reject(new Error(`找不到原生帧：${img.src}`));});
+  }
+  async function render(){
+    button.disabled=true;grid.replaceChildren();const st=Number(style.value),act=action.value,spec=specs[act],sampleN=Number(sample.value);
+    const frameIndex=Math.floor((spec.frames-1)*sampleN/4),heading=Number(headingPicker.value),start=performance.now();
+    status.textContent='等待 WebGL 编译…';
+    try{await NativeCatRenderer.ready;}catch(e){status.textContent='WebGL 初始化失败：'+e.message;button.disabled=false;return;}
+    const card=document.createElement('section');card.className='card';card.style.maxWidth='740px';
+    const title=document.createElement('h2');title.textContent=`${names[st]} / Heading ${heading} · ${(-90+heading*22.5).toFixed(1)}° · ${act} · source frame ${frameIndex}`;card.append(title);
+    const pair=document.createElement('div');pair.className='pair';
+    const refBox=document.createElement('div');refBox.className='sample';const refTag=document.createElement('div');refTag.className='tag';refTag.textContent='Windows / Still.WebFrames';const ref=makeCanvas();refBox.append(refTag,ref);
+    const webBox=document.createElement('div');webBox.className='sample';const webTag=document.createElement('div');webTag.className='tag';webTag.textContent='WebGL live Rig';const web=drawWeb(st,heading,spec,frameIndex);webBox.append(webTag,web);
+    const mbox=document.createElement('div');mbox.className='metric';mbox.textContent='加载原生帧…';
+    pair.append(refBox,webBox);card.append(pair,mbox);grid.append(card);
+    try{const loaded=await sourceImage(st,heading,act,frameIndex);ref.getContext('2d').drawImage(loaded,0,0);const m=metrics(loaded,web);mbox.className='metric '+(m.iou>.95&&m.mae<12?'good':m.iou<.85?'bad':'');mbox.textContent=`alpha IoU ${m.iou.toFixed(3)} · RGB MAE ${m.mae.toFixed(1)}`;}
+    catch(e){mbox.className='metric bad';mbox.textContent=e.message;}
+    status.textContent=`完成：heading ${heading} / ${act} / 同帧 · ${(performance.now()-start|0)} ms`;
+    button.disabled=false;
+  }
+  document.getElementById('render').addEventListener('click',render);
+  style.addEventListener('change',render);action.addEventListener('change',render);sample.addEventListener('change',render);headingPicker.addEventListener('change',render);
+  NativeCatRenderer.ready.then(async()=>{
+    await render();
+    if(query.has('matrix')){
+      const lines=['style,heading,action,sample,iou,mae'];
+      for(const styleValue of [0,1])for(const h of [0,4,8,12])for(const act of Object.keys(specs))for(const sampleValue of [0,2,4]){
+        style.value=String(styleValue);headingPicker.value=String(h);action.value=act;sample.value=String(sampleValue);await render();
+        const metric=grid.querySelector('.metric')?.textContent||'';
+        const match=metric.match(/alpha IoU ([0-9.]+) · RGB MAE ([0-9.]+)/);
+        lines.push(`${styleValue},${h},${act},${sampleValue},${match?.[1]||'ERROR'},${match?.[2]||metric}`);
+      }
+      const output=document.createElement('pre');output.id='matrix-results';output.textContent=lines.join('\n');document.body.append(output);
+    }
+  }).catch(e=>{status.textContent='WebGL 初始化失败：'+e.message;});
+})();
+</script>
+</body>
+</html>

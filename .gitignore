@@ -1,0 +1,13 @@
+build/
+.DS_Store
+docs/*.mp4
+windows/bin/
+windows/obj/
+windows/out/
+server/bin/
+server/obj/
+deploy/*.zip
+web/_*-profile*/
+web/_effects-check*/
+web/_*.png
+web/_render-benchmark*.html

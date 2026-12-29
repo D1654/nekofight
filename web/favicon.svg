@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Marmalade</title>
+  <defs>
+    <path id="head" d="M96 230C91 193 101 149 121 123Q136 103 158 115C180 126 204 146 217 161Q256 153 295 161C308 146 332 126 354 115Q376 103 391 123C411 149 421 193 416 230C432 251 437 271 437 289C437 364 353 409 256 409C159 409 75 364 75 289C75 271 80 251 96 230Z"/>
+    <clipPath id="mask"><use href="#head"/></clipPath>
+    <g id="left">
+      <path fill="#f68163" d="M126 207Q123 171 139 147Q145 139 155 146Q178 162 188 176Q155 187 126 207Z"/>
+      <path fill="#b34b1a" d="M72 251C107 252 138 266 134 275C130 284 99 282 68 277ZM68 300C108 292 133 297 133 305C133 314 101 325 73 327ZM178 159C191 204 214 220 220 215C228 210 218 184 210 153Z"/>
+      <ellipse cx="156" cy="320" rx="23" ry="12" fill="#fb8656"/>
+      <circle cx="182" cy="273" r="39" fill="#fffdf8"/>
+      <circle cx="186" cy="271" r="31" fill="#251916"/>
+      <circle cx="176" cy="258" r="8" fill="white"/>
+    </g>
+  </defs>
+  <path fill="#bce9cf" d="M0 0H512V512H0Z"/>
+  <use href="#head" y="9" stroke="#8cd2b0" stroke-width="23"/>
+  <use href="#head" stroke="#fffdf8" stroke-width="23" fill="#f59632"/>
+  <g clip-path="url(#mask)">
+    <path fill="#ffefcf" d="M61 309C115 354 173 372 216 319Q256 269 296 319C339 372 397 354 451 309V427H61Z"/>
+    <path fill="#b34b1a" d="M237 151C237 191 246 223 256 223C266 223 275 191 275 151Z"/>
+    <use href="#left"/>
+    <use href="#left" transform="translate(512 0) scale(-1 1)"/>
+  </g>
+  <path fill="#42231b" d="M243 308C241 300 271 300 269 308Q266 320 256 320Q246 320 243 308"/>
+  <path d="M226 327C230 340 249 340 256 323C263 340 282 340 286 327M256 316V323" fill="none" stroke="#42231b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

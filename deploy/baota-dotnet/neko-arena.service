@@ -1,0 +1,19 @@
+[Unit]
+Description=Neko Arena browser game and WebSocket relay
+After=network.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/neko
+ExecStart=/www/server/dotnet/10.0.100/dotnet /www/wwwroot/neko/CatCursorRooms.dll --urls http://127.0.0.1:8787
+Restart=on-failure
+RestartSec=3
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_EnableDiagnostics=0
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

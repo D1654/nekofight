@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111a18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="猫猫竞技场">
+  <title>Neko Arena · Cat Cursor Battle</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar desktop-topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><b>NEKO ARENA</b><small>CAT CURSOR / PAW BATTLE</small></div></div>
+      <div class="desktop-topbar-actions"><div id="connection-desktop" class="connection"><i></i> 本地练习</div><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="关闭声音" title="关闭声音"><span data-sound-icon aria-hidden="true">🔊</span></button><button id="desktop-menu-open" class="desktop-menu-trigger" type="button" aria-label="打开游戏菜单" aria-controls="mobile-menu" aria-expanded="false">☰ 菜单</button></div>
+    </header>
+
+    <header class="mobile-header" aria-label="游戏状态和菜单">
+      <button id="mobile-menu-open" class="chrome-button menu-trigger" type="button" aria-label="打开游戏菜单" aria-controls="mobile-menu" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+      <div class="mobile-brand"><span class="mobile-paw">🐾</span><div><b>猫猫竞技场</b><small>NEKO PAW PARTY</small></div></div>
+      <div id="connection" class="connection"><i></i>本地练习</div>
+      <div class="mobile-score"><strong id="score">0</strong><span>分</span><time id="clock">00:00</time></div>
+      <button id="sound-toggle-mobile" class="chrome-button sound-trigger" type="button" aria-pressed="true" aria-label="关闭声音" title="关闭声音"><span data-sound-icon aria-hidden="true">🔊</span></button>
+      <button id="mobile-fullscreen" class="chrome-button full-trigger" type="button" aria-label="进入全屏" title="进入全屏"><span aria-hidden="true">⛶</span></button>
+    </header>
+
+    <main class="layout">
+      <section class="stage-card">
+        <div class="stage-head">
+          <div class="stage-title"><span></span> 游乐园中央竞技场</div>
+          <div class="hud"><strong>得分 <span id="stage-score">0</span></strong><em id="objective">PAW POINT</em><time id="stage-clock">00:00</time></div>
+        </div>
+        <div class="arena-frame">
+          <div class="playfield"><canvas id="arena" width="960" height="600" tabindex="0" aria-label="猫猫竞技场"></canvas><canvas id="cat-layer" width="960" height="600" aria-hidden="true"></canvas><canvas id="ui-layer" width="960" height="600" aria-hidden="true"></canvas>
+          <div id="mobile-objective" class="mobile-objective" aria-live="polite">爪爪据点</div>
+          <div id="toast" class="toast"></div>
+          <div id="loading" class="loading"><span class="spinner"></span> 正在准备猫猫动作引擎…</div>
+          </div>
+          <div class="touch-controls" aria-label="触屏战斗控制">
+            <div id="touch-pad" class="touch-pad" role="application" aria-label="虚拟方向摇杆">
+              <span class="touch-pad-ring" aria-hidden="true"></span>
+              <span id="touch-stick" class="touch-stick" aria-hidden="true"></span>
+            </div>
+            <button id="touch-attack" class="touch-button touch-attack" type="button" aria-label="长按连续挥爪" title="点按挥爪，长按连续攻击"><b>爪</b><small>长按连爪</small></button>
+            <button id="touch-pounce" class="touch-button touch-pounce" type="button" aria-label="飞扑"><b>扑</b><small>POUNCE</small></button>
+            <button id="touch-dash" class="touch-button touch-dash" type="button" aria-label="闪避"><b>闪</b><small>DASH</small></button>
+            <button id="touch-meow" class="touch-button touch-meow" type="button" aria-label="喵叫"><b>喵</b><small>MEOW</small></button>
+            <button id="touch-actions" class="touch-actions-trigger" type="button" aria-label="打开更多猫猫动作" aria-expanded="false">动作 ✦</button>
+            <div id="touch-action-drawer" class="touch-action-drawer" hidden aria-label="快捷猫猫动作">
+              <button type="button" data-cat-action="right">右爪</button><button type="button" data-cat-action="both">双爪</button><button type="button" data-cat-action="roll">翻滚</button><button type="button" data-cat-action="purr">呼噜</button><button type="button" data-cat-action="play">逗毛线球</button><button type="button" data-cat-action="stretch">伸懒腰</button><button type="button" data-cat-action="sleep">睡觉</button><button type="button" data-cat-action="loading">加载动作</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-foot"><span>鼠标牵引 · 左键/Space 左爪 · 右键右爪 · 中键双爪 · 按住拖动 · 滚轮翻滚 · WASD 辅助移动 · Q 飞扑 · Shift 闪避</span><button id="reset">重新开始</button></div>
+      </section>
+
+      <aside class="sidebar" id="mobile-menu" aria-label="游戏菜单" aria-hidden="true">
+        <div class="menu-heading"><div><small>GAME MENU</small><h1>猫猫竞技场</h1></div><button id="mobile-menu-close" class="chrome-button" type="button" aria-label="关闭游戏菜单">✕</button></div>
+        <section class="panel room-panel">
+          <p class="eyebrow">ONLINE PAW PARTY</p><h1>叫上猫友一起玩</h1>
+          <p class="muted">点一下开房，复制链接发给朋友。手机和电脑都能直接玩。</p>
+          <label for="style-picker">选择你的角色</label>
+          <select id="style-picker" aria-label="选择你的角色外观">
+            <option value="0">Black cat · 黑猫</option>
+            <option value="1" selected>Orange striped cat · 橘猫</option>
+            <option value="2">Brown dog · 狗狗</option>
+            <option value="3">Pug · 哈巴狗</option>
+            <option value="4">Dachshund · 腊肠犬</option>
+            <option value="5">Golden retriever · 金毛</option>
+            <option value="6">Golden hamster · 仓鼠</option>
+            <option value="7">Grey rabbit · 兔兔</option>
+          </select>
+          <p class="muted">全场共享源站式毛线球：猫猫会碰动它，爪击和抓握抛出都能影响位置。</p>
+          <label class="relay-label" hidden>中继服务器</label><input class="relay-input" id="relay" value="wss://neko.mikumikudance.cn/ws" hidden spellcheck="false" aria-hidden="true">
+          <button id="create" class="primary" type="button">🐾 创建在线房间</button>
+          <label>好友房间号</label><div class="join-row"><input id="room" maxlength="8" placeholder="例如 A1B2C3"><button id="join">加入 →</button></div>
+          <div class="invite-row"><button id="share-invite" class="invite-button" type="button" hidden>↗ 邀请猫友</button><span id="invite-code" class="invite-code" hidden></span></div>
+          <button id="leave" class="danger" hidden>离开当前房间</button>
+          <p id="room-status" class="room-status">点“创建在线房间”，再把邀请链接发给朋友。</p>
+        </section>
+
+        <section class="panel roster-panel"><div class="panel-head"><h2>场上猫猫</h2><span id="roster-count">1 / 8</span></div><div id="roster"></div></section>
+        <section class="panel controls"><h2>战斗说明</h2>
+          <div class="control"><kbd>MOUSE</kbd><span>牵引猫猫跟随指针</span></div><div class="control"><kbd>CLICK</kbd><span>左/右/中键：左爪/右爪/双爪</span></div>
+          <div class="control"><kbd>DRAG</kbd><span>按住左键拖动，猫猫扑爪跟随</span></div><div class="control"><kbd>WHEEL</kbd><span>滚轮翻滚</span></div>
+          <div class="control"><kbd>W A S D</kbd><span>键盘辅助移动</span></div><div class="control"><kbd>SPACE/Q</kbd><span>左爪 / 飞扑</span></div>
+          <div class="control"><kbd>M / L</kbd><span>喵叫 / 加载动作演示；静止片刻会自动玩玩具</span></div>
+          <div class="control"><kbd>YARN</kbd><span>全场共享毛线球；靠近会碰动，点击可拍，长按拖动可尝试抓握后抛出</span></div>
+          <div class="control"><kbd>SHIFT</kbd><span>闪避</span></div><div class="control"><kbd>CENTER</kbd><span>站住中央据点，每秒 +5</span></div>
+          <div class="control"><kbd>✦</kbd><span>吃掉地图上的能量星，获得狂暴</span></div>
+        </section>
+        <section class="panel mobile-action-panel"><h2>猫猫动作</h2><div class="mobile-action-grid"><button id="menu-meow" class="secondary-button" type="button">🐱 喵一声</button><button id="menu-loading" class="secondary-button" type="button">⌛ 加载动作</button><button id="menu-right-paw" class="secondary-button" type="button">🐾 右爪</button><button id="menu-both-paws" class="secondary-button" type="button">🐾 双爪</button><button id="menu-roll" class="secondary-button" type="button">↻ 翻滚</button><button id="menu-purr" class="secondary-button" type="button">♡ 呼噜</button><button id="menu-play" class="secondary-button" type="button">🧶 玩玩具</button><button id="menu-stretch" class="secondary-button" type="button">☀ 伸懒腰</button><button id="menu-sleep" class="secondary-button" type="button">☾ 睡觉</button><button id="toggle-bones" class="secondary-button" type="button" aria-pressed="false">◈ 显示骨骼</button><button id="menu-reset" class="secondary-button" type="button">↺ 重新开始</button><button id="fullscreen-menu" class="secondary-button" type="button">⛶ 全屏横屏玩</button></div></section>
+        <section class="panel mobile-app-panel"><h2>手机全屏玩</h2><p class="muted">加到手机主屏幕后，就能像独立游戏一样打开。</p><button id="install-app" class="primary install-button" type="button">⌂ 添加到手机桌面</button><p id="install-help" class="install-help" aria-live="polite"></p></section>
+      </aside>
+    </main>
+  </div>
+  <div id="rotate-screen" class="rotate-screen" hidden><div class="rotate-card"><span class="rotate-icon" aria-hidden="true">↻</span><h1>横过手机，进入猫猫竞技场</h1><p>横屏显示更宽敞，猫猫和摇杆都不变形。</p><button id="rotate-fullscreen" class="primary" type="button">⛶ 进入全屏游戏</button><small>若全屏后仍是竖屏，请横过手机</small></div></div>
+  <script>
+    window.addEventListener('error',e=>{const x=document.getElementById('loading');if(x){x.classList.remove('ready');x.textContent='猫猫游戏脚本加载失败：'+(e.message||'请刷新页面重试。');}});
+    setTimeout(()=>{const x=document.getElementById('loading');if(x&&!x.classList.contains('ready')&&!x.querySelector('.boot-error')){x.innerHTML='<span class="spinner"></span><span>动作引擎启动时间较长，请刷新页面重试。</span><button class="boot-error" type="button" onclick="location.reload()">刷新页面</button>'; }},20000);
+  </script>
+  <script src="native-pose.js?v=20261229-29"></script><script src="native-cat-effects.js?v=20261229-29"></script><script src="catcursor-engine.js?v=20261229-29"></script><script src="game.js?v=20261229-29"></script>
+</body>
+</html>
+
